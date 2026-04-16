@@ -712,6 +712,144 @@ gh label list --limit 10
 - Branches living longer than a week
 - Issues sitting in "In Progress" for more than 3 days
 
+## Phase 9: Sign-Off
+
+Every completed piece of work ends with a structured sign-off. This is the chain of custody: what was done, where the proof is, and a voice announcement so you know it landed.
+
+### Sign-Off Template
+
+```
+SIGN-OFF:
+  VOICE:    say -v <voice> "<summary>"
+  VALIDATE: <production or preview URL>
+  VISUAL:   <screenshot confirmation or "Deploy pending">
+  COMMIT:   <message> - <hash> on <branch>
+  PUSHED:   <org>/<repo> <branch>
+  ISSUE:    <GH issue URL> (<open|closed>) or "No linked issue"
+  PR:       <PR URL> or "Direct push to <branch>"
+```
+
+### Voice Announcement
+
+The sign-off includes an audible announcement when work completes. This runs via the system's text-to-speech engine.
+
+**macOS:**
+
+```bash
+# Use the say command with any installed voice
+say -v Ava "PR merged. Email validation shipped to production. Issue 42 closed."
+
+# List available voices
+say -l
+
+# Common voices: Ava, Samantha, Alex, Daniel, Karen, Moira
+# Pick one and stick with it per project or per agent
+```
+
+**Windows (PowerShell):**
+
+```powershell
+# Use the built-in SpeechSynthesizer
+Add-Type -AssemblyName System.Speech
+$synth = New-Object System.Speech.Synthesis.SpeechSynthesizer
+$synth.Speak("PR merged. Email validation shipped to production. Issue 42 closed.")
+
+# Or the simpler one-liner via COM
+(New-Object -ComObject SAPI.SpVoice).Speak("PR merged. Email validation shipped.")
+
+# List available voices
+$synth.GetInstalledVoices() | ForEach-Object { $_.VoiceInfo.Name }
+```
+
+**Linux:**
+
+```bash
+# espeak (most common, usually pre-installed)
+espeak "PR merged. Email validation shipped to production."
+
+# Or festival
+echo "PR merged. Email validation shipped." | festival --tts
+
+# Or spd-say (speech-dispatcher)
+spd-say "PR merged. Email validation shipped to production."
+```
+
+### Voice Message Format
+
+Keep it under 25 words. Structure:
+
+1. **What happened** - "PR merged", "Deployed to production", "Issue closed"
+2. **What changed** - the feature or fix in plain language
+3. **Where** - branch, URL, or issue number
+
+Examples:
+
+```bash
+# Feature shipped
+say -v Ava "PR merged. Email validation added to registration. Issue 42 closed. Live on production."
+
+# Bug fixed
+say -v Ava "Fix deployed. Duplicate submission bug resolved on checkout page. Issue 87 closed."
+
+# CI set up
+say -v Ava "CI pipeline configured. Lint, tests, and build run on every PR. Branch protection enabled."
+```
+
+### Automating Sign-Off
+
+You can wire the voice announcement into a GitHub Action that runs on merge to main:
+
+```yaml
+# .github/workflows/notify.yml
+name: Merge Notification
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+jobs:
+  notify:
+    if: github.event.pull_request.merged == true
+    runs-on: macos-latest  # macOS runner has say command
+    steps:
+      - name: Announce
+        run: |
+          TITLE="${{ github.event.pull_request.title }}"
+          PR="${{ github.event.pull_request.number }}"
+          say -v Ava "PR ${PR} merged. ${TITLE}. Shipped to production."
+```
+
+For local development, add a post-merge git hook:
+
+```bash
+# .git/hooks/post-merge (make executable: chmod +x)
+#!/bin/bash
+LAST_MSG=$(git log -1 --pretty=%s)
+if command -v say &> /dev/null; then
+  say -v Ava "Merged. ${LAST_MSG}"
+elif command -v espeak &> /dev/null; then
+  espeak "Merged. ${LAST_MSG}"
+elif command -v powershell.exe &> /dev/null; then
+  powershell.exe -Command "(New-Object -ComObject SAPI.SpVoice).Speak('Merged. ${LAST_MSG}')"
+fi
+```
+
+### Example Sign-Off
+
+```
+SIGN-OFF:
+  VOICE:    say -v Ava "GitHub Workflow skill shipped. PR one open on agent-skills. Full loop from issues to production validation."
+  VALIDATE: https://github.com/PodJamz/agent-skills/pull/1
+  VISUAL:   PR created, diff visible on GitHub
+  COMMIT:   feat: add github-workflow skill - 34101d6 on feat/github-workflow-skill
+  PUSHED:   PodJamz/agent-skills feat/github-workflow-skill
+  ISSUE:    No linked issue
+  PR:       https://github.com/PodJamz/agent-skills/pull/1
+```
+
+---
+
 ## Verification
 
 For every piece of work:
@@ -724,3 +862,4 @@ For every piece of work:
 - [ ] Preview URL is tested in a real browser
 - [ ] Production URL is verified after merge
 - [ ] Issue is closed with evidence (commit hash, PR number, URL)
+- [ ] Sign-off posted with voice announcement

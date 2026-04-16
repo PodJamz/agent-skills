@@ -124,9 +124,9 @@ Skills are plain Markdown - they work with any agent that accepts system prompts
 
 ---
 
-## All 20 Skills
+## All 21 Skills
 
-The commands above are the entry points. Under the hood, they activate these 20 skills — each one a structured workflow with steps, verification gates, and anti-rationalization tables. You can also reference any skill directly.
+The commands above are the entry points. Under the hood, they activate these 21 skills - each one a structured workflow with steps, verification gates, and anti-rationalization tables. You can also reference any skill directly.
 
 ### Define - Clarify what to build
 
@@ -177,6 +177,7 @@ The commands above are the entry points. Under the hood, they activate these 20 
 | [deprecation-and-migration](skills/deprecation-and-migration/SKILL.md) | Code-as-liability mindset, compulsory vs advisory deprecation, migration patterns, zombie code removal | Removing old systems, migrating users, or sunsetting features |
 | [documentation-and-adrs](skills/documentation-and-adrs/SKILL.md) | Architecture Decision Records, API docs, inline documentation standards - document the *why* | Making architectural decisions, changing APIs, or shipping features |
 | [shipping-and-launch](skills/shipping-and-launch/SKILL.md) | Pre-launch checklists, feature flag lifecycle, staged rollouts, rollback procedures, monitoring setup | Preparing to deploy to production |
+| [github-workflow](skills/github-workflow/SKILL.md) | End-to-end GitHub process: issues, branches, CI/CD Actions, PR templates, browser testing, preview deploys, sign-off with voice announcement | Starting any work, setting up a repo, or when the process has gaps |
 
 ---
 
@@ -261,12 +262,62 @@ agent-skills/
 │   ├── deprecation-and-migration/     #   Ship
 │   ├── documentation-and-adrs/        #   Ship
 │   ├── shipping-and-launch/           #   Ship
+│   ├── github-workflow/               #   Ship (orchestrator)
 │   └── using-agent-skills/            #   Meta: how to use this pack
 ├── agents/                            # 3 specialist personas
 ├── references/                        # 4 supplementary checklists
 ├── hooks/                             # Session lifecycle hooks
 ├── .claude/commands/                  # 7 slash commands
 └── docs/                              # Setup guides per tool
+```
+
+---
+
+## Jobs to Be Done
+
+Each skill exists to solve a specific job. Pick the ones that match what you're actually struggling with.
+
+| When you need to... | Hire this skill | Setup |
+|---------------------|----------------|-------|
+| Turn a vague idea into something concrete | [idea-refine](skills/idea-refine/SKILL.md) | No setup. Works out of the box. |
+| Write a spec before touching code | [spec-driven-development](skills/spec-driven-development/SKILL.md) | No setup. Creates spec files in your repo. |
+| Break a spec into tasks an agent can execute | [planning-and-task-breakdown](skills/planning-and-task-breakdown/SKILL.md) | No setup. Outputs a task list. |
+| Build without breaking everything at once | [incremental-implementation](skills/incremental-implementation/SKILL.md) | No setup. Requires a test runner (`npm test`, `bun test`, etc). |
+| Write tests that actually catch bugs | [test-driven-development](skills/test-driven-development/SKILL.md) | Test framework installed (Jest, Vitest, Playwright, pytest). |
+| Give the agent the right context | [context-engineering](skills/context-engineering/SKILL.md) | No setup. Creates/updates `CLAUDE.md`, `.cursorrules`, etc. |
+| Use frameworks without hallucinating APIs | [source-driven-development](skills/source-driven-development/SKILL.md) | Web search MCP recommended for doc lookups. |
+| Build UI that works across devices | [frontend-ui-engineering](skills/frontend-ui-engineering/SKILL.md) | Dev server running. Browser available for testing. |
+| Design APIs that don't break consumers | [api-and-interface-design](skills/api-and-interface-design/SKILL.md) | No setup. Produces contract-first designs. |
+| See what the browser actually renders | [browser-testing-with-devtools](skills/browser-testing-with-devtools/SKILL.md) | Chrome DevTools MCP or `claude-in-chrome` extension installed. |
+| Fix a broken build or failing test | [debugging-and-error-recovery](skills/debugging-and-error-recovery/SKILL.md) | No setup. Uses existing test/build tooling. |
+| Review code before it ships | [code-review-and-quality](skills/code-review-and-quality/SKILL.md) | No setup. Works on any git diff. |
+| Simplify code without breaking it | [code-simplification](skills/code-simplification/SKILL.md) | No setup. Test suite recommended to verify behavior. |
+| Catch security vulnerabilities | [security-and-hardening](skills/security-and-hardening/SKILL.md) | `npm audit` or equivalent. No other setup. |
+| Fix slow pages or heavy bundles | [performance-optimization](skills/performance-optimization/SKILL.md) | Lighthouse or browser DevTools. Bundle analyzer optional. |
+| Keep git history clean and useful | [git-workflow-and-versioning](skills/git-workflow-and-versioning/SKILL.md) | Git initialized. That's it. |
+| Automate quality gates on every PR | [ci-cd-and-automation](skills/ci-cd-and-automation/SKILL.md) | GitHub repo. Creates `.github/workflows/ci.yml`. |
+| Remove old code without breaking users | [deprecation-and-migration](skills/deprecation-and-migration/SKILL.md) | No setup. Produces migration plans. |
+| Document decisions so future-you understands | [documentation-and-adrs](skills/documentation-and-adrs/SKILL.md) | No setup. Creates ADR files in `docs/decisions/`. |
+| Deploy to production without regret | [shipping-and-launch](skills/shipping-and-launch/SKILL.md) | Deployment platform configured. Monitoring recommended. |
+| Run a proper GitHub process end to end | [github-workflow](skills/github-workflow/SKILL.md) | GitHub repo. Vercel (or similar) for preview deploys. `gh` CLI installed. Creates issue templates, PR templates, CI workflows, and sign-off with voice (macOS `say`, Windows `SAPI`, Linux `espeak`). |
+| Understand how to use this skill pack | [using-agent-skills](skills/using-agent-skills/SKILL.md) | No setup. Meta-skill. |
+
+### Minimum Setup for Full Coverage
+
+Most skills work with zero setup. For the complete experience:
+
+1. **Test runner** - `npm test` or `bun test` should work
+2. **Browser automation** - Chrome DevTools MCP or `claude-in-chrome` for visual testing
+3. **GitHub CLI** - `gh` installed and authenticated (`gh auth login`)
+4. **Preview deploys** - Connect repo to [Vercel](https://vercel.com), Netlify, or similar
+5. **Linter/formatter** - ESLint + Prettier (or Biome, Ruff for Python)
+
+```bash
+# Verify your setup
+gh auth status          # GitHub CLI authenticated?
+npm test                # Test runner works?
+npm run dev             # Dev server starts?
+vercel whoami           # Vercel connected? (optional)
 ```
 
 ---
